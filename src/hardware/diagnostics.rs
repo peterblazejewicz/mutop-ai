@@ -76,9 +76,8 @@ pub fn evaluate_diagnostics(
     // and voltage limiters as active (1) during idle P-states due to low utilization (gpuUtilizationLimited).
     // To avoid false positives on idle hardware, non-thermal GPU limiters are only treated as active throttling
     // when the GPU is actively running a workload (total utilization >= 10.0%).
-    let gpu_active = gpu.total_utilization_pct >= 10.0
-        || gpu.render_3d_pct >= 5.0
-        || gpu.compute_pct >= 5.0;
+    let gpu_active =
+        gpu.total_utilization_pct >= 10.0 || gpu.render_3d_pct >= 5.0 || gpu.compute_pct >= 5.0;
     let gpu_throttled = gpu.throttling.temp_limited
         || (gpu_active
             && (gpu.throttling.power_limited
