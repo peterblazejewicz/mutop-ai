@@ -18,7 +18,7 @@ raw-cpuid = "11.2"
 libloading = "0.8"
 ratatui = "0.28"
 crossterm = "0.28"
-edgetop-core = { path = "../edgetop-core" }
+edgetop-core = { version = "0.2.0", path = "../edgetop-core" }
 
 [target.'cfg(windows)'.dependencies.windows-sys]
 version = "0.59"
