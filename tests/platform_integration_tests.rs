@@ -340,7 +340,9 @@ fn test_mutop_mcp_jsonrpc_protocol() {
     let resp = handle_mcp_request(&mut platform, &call_snap, None).unwrap();
     assert_eq!(resp["result"]["content"][0]["type"], "text");
     let text = resp["result"]["content"][0]["text"].as_str().unwrap();
-    assert!(text.contains("\"total_ai_tops\": 115"));
+    // Parse the text: edgetop-core 0.1.3 sends compact JSON.
+    let snap: serde_json::Value = serde_json::from_str(text).unwrap();
+    assert_eq!(snap["host"]["total_ai_tops"], 115);
 
     // 4. resources/read: mutop://telemetry/schema
     let read_schema = json!({
