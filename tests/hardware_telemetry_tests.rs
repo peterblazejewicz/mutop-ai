@@ -33,14 +33,11 @@ fn test_mock_hardware_collector() {
     // CPU checks
     assert_eq!(snapshot.cpu.per_core_pct.len(), 8);
     assert_eq!(snapshot.cpu.per_core_microarch.len(), 8);
-    for i in 0..4 {
-        assert_eq!(snapshot.cpu.per_core_microarch[i], CoreMicroarch::LionCoveP);
+    for arch in &snapshot.cpu.per_core_microarch[..4] {
+        assert_eq!(*arch, CoreMicroarch::LionCoveP);
     }
-    for i in 4..8 {
-        assert_eq!(
-            snapshot.cpu.per_core_microarch[i],
-            CoreMicroarch::SkymontLpE
-        );
+    for arch in &snapshot.cpu.per_core_microarch[4..] {
+        assert_eq!(*arch, CoreMicroarch::SkymontLpE);
     }
     assert!(!snapshot.cpu.is_throttled);
 
@@ -332,13 +329,8 @@ fn test_thermal_status_unprivileged_and_elevated_scenarios() {
     );
 
     // Scenario 2: Elevated session where sensors are missing or inactive
-    let elev_no_sensors = determine_thermal_status(
-        PrivilegeTier::Tier2ElevatedAdmin,
-        None,
-        None,
-        None,
-        None,
-    );
+    let elev_no_sensors =
+        determine_thermal_status(PrivilegeTier::Tier2ElevatedAdmin, None, None, None, None);
     assert_eq!(
         elev_no_sensors.as_deref(),
         Some("temperature not available (no active thermal sensors)")

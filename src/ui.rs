@@ -589,19 +589,23 @@ fn render_accelerators_panel(frame: &mut Frame, area: Rect, snapshot: &MutopSnap
         Span::styled(
             if snapshot.gpu.throttling.temp_limited {
                 " | THM-LIMIT"
-            } else if snapshot.gpu.throttling.power_limited && snapshot.gpu.total_utilization_pct >= 10.0 {
+            } else if snapshot.gpu.throttling.power_limited
+                && snapshot.gpu.total_utilization_pct >= 10.0
+            {
                 " | PWR-LIMIT"
             } else {
                 " | Throt: None"
             },
-            Style::default().fg(if snapshot.gpu.throttling.temp_limited
-                || (snapshot.gpu.throttling.power_limited
-                    && snapshot.gpu.total_utilization_pct >= 10.0)
-            {
-                Color::Red
-            } else {
-                Color::DarkGray
-            }),
+            Style::default().fg(
+                if snapshot.gpu.throttling.temp_limited
+                    || (snapshot.gpu.throttling.power_limited
+                        && snapshot.gpu.total_utilization_pct >= 10.0)
+                {
+                    Color::Red
+                } else {
+                    Color::DarkGray
+                },
+            ),
         ),
     ]));
 
@@ -810,10 +814,7 @@ fn render_power_thermals_network_panel(frame: &mut Frame, area: Rect, snapshot: 
 
     lines.push(Line::from(vec![
         Span::styled(thermals_prefix, Style::default().fg(Color::LightRed)),
-        Span::styled(
-            format!("{} ", zones_str),
-            Style::default().fg(Color::White),
-        ),
+        Span::styled(format!("{} ", zones_str), Style::default().fg(Color::White)),
         Span::styled(fan_span, Style::default().fg(Color::Cyan)),
         Span::styled(ai_prefix, Style::default().fg(Color::DarkGray)),
         Span::styled(

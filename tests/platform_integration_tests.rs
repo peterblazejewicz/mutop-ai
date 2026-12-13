@@ -155,13 +155,13 @@ fn test_mutop_platform_oneshot_format() {
     // Fallback when CPU package DTS & ACPI thermal zone are None and Fan is None
     // Tier 1: Unprivileged explicitly displays "n/a (not elevated)"
     let mut fallback_snap = snapshot.clone();
-    fallback_snap.host.privilege_tier =
-        mutop_ai::snapshot::types::PrivilegeTier::Tier1Unprivileged;
+    fallback_snap.host.privilege_tier = mutop_ai::snapshot::types::PrivilegeTier::Tier1Unprivileged;
     fallback_snap.power_thermals.cpu_package_dts_c = None;
     fallback_snap.power_thermals.acpi_thermal_zone_c = None;
     fallback_snap.power_thermals.cpu_fan_rpm = None;
     let fallback_oneshot = platform.format_oneshot(&fallback_snap);
-    assert!(fallback_oneshot.contains("Thermals: CPU: n/a (not elevated) | GPU: 44.0C | NVMe: 41.0C | Fan: Auto"));
+    assert!(fallback_oneshot
+        .contains("Thermals: CPU: n/a (not elevated) | GPU: 44.0C | NVMe: 41.0C | Fan: Auto"));
 
     // Tier 2: Elevated when sensors absent displays "-"
     let mut elevated_fallback = fallback_snap.clone();
@@ -340,7 +340,9 @@ fn test_mutop_mcp_jsonrpc_protocol() {
     let resp = handle_mcp_request(&mut platform, &call_snap, None).unwrap();
     assert_eq!(resp["result"]["content"][0]["type"], "text");
     let text = resp["result"]["content"][0]["text"].as_str().unwrap();
-    assert!(text.contains("\"total_ai_tops\": 115"));
+    // Parse the text: edgetop-core 0.1.3 sends compact JSON.
+    let snap: serde_json::Value = serde_json::from_str(text).unwrap();
+    assert_eq!(snap["host"]["total_ai_tops"], 115);
 
     // 4. resources/read: mutop://telemetry/schema
     let read_schema = json!({
@@ -460,21 +462,19 @@ fn test_unprivileged_summary_report_thermals() {
     let ctx = TickContext::default();
     let mut snapshot = platform.collect_snapshot(&ctx);
 
-    snapshot.host.privilege_tier =
-        mutop_ai::snapshot::types::PrivilegeTier::Tier1Unprivileged;
+    snapshot.host.privilege_tier = mutop_ai::snapshot::types::PrivilegeTier::Tier1Unprivileged;
     snapshot.power_thermals.cpu_package_dts_c = None;
     snapshot.power_thermals.acpi_thermal_zone_c = None;
     snapshot.power_thermals.gpu_c = None;
     snapshot.power_thermals.nvme_composite_c = None;
     snapshot.power_thermals.cpu_fan_rpm = None;
-    snapshot.power_thermals.thermal_status =
-        mutop_ai::hardware::power::determine_thermal_status(
-            snapshot.host.privilege_tier,
-            snapshot.power_thermals.cpu_package_dts_c,
-            snapshot.power_thermals.acpi_thermal_zone_c,
-            snapshot.power_thermals.gpu_c,
-            snapshot.power_thermals.nvme_composite_c,
-        );
+    snapshot.power_thermals.thermal_status = mutop_ai::hardware::power::determine_thermal_status(
+        snapshot.host.privilege_tier,
+        snapshot.power_thermals.cpu_package_dts_c,
+        snapshot.power_thermals.acpi_thermal_zone_c,
+        snapshot.power_thermals.gpu_c,
+        snapshot.power_thermals.nvme_composite_c,
+    );
     assert_eq!(
         snapshot.power_thermals.thermal_status.as_deref(),
         Some("temperature not available (not elevated)")
@@ -548,7 +548,9 @@ fn test_thermal_display_model_and_oneshot_scenarios() {
         assert_eq!(model.zones[1].value_str, "31°C");
 
         let oneshot = platform.format_oneshot(&snap);
-        assert!(oneshot.contains("Thermals: CPU: 53.0C | GPU: shared (SoC PKG) | NVMe: 31.0C | Fan: 2320 RPM"));
+        assert!(oneshot.contains(
+            "Thermals: CPU: 53.0C | GPU: shared (SoC PKG) | NVMe: 31.0C | Fan: 2320 RPM"
+        ));
     }
 
     // 2. Discrete GPU state (cpu_package_dts_c: Some(48.5), gpu_c: Some(44.0))
@@ -585,6 +587,8 @@ fn test_thermal_display_model_and_oneshot_scenarios() {
         assert_eq!(model.zones[0].value_str, "- (not elevated)");
 
         let oneshot = platform.format_oneshot(&snap);
-        assert!(oneshot.contains("Thermals: CPU: n/a (not elevated) | GPU: - | NVMe: - | Fan: Auto"));
+        assert!(
+            oneshot.contains("Thermals: CPU: n/a (not elevated) | GPU: - | NVMe: - | Fan: Auto")
+        );
     }
 }
