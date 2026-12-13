@@ -40,7 +40,7 @@ jobs:
         with:
           repository: peterblazejewicz/edgetop-core
           # The edgetop-core release that Cargo.toml asks for; change both together.
-          ref: v0.2.0
+          ref: v0.3.0
           path: _edgetop-core
       - name: Place edgetop-core sibling
         shell: bash
@@ -64,7 +64,7 @@ jobs:
         with:
           repository: peterblazejewicz/edgetop-core
           # The edgetop-core release that Cargo.toml asks for; change both together.
-          ref: v0.2.0
+          ref: v0.3.0
           path: _edgetop-core
       - name: Place edgetop-core sibling
         shell: bash
@@ -82,7 +82,7 @@ jobs:
         with:
           repository: peterblazejewicz/edgetop-core
           # The edgetop-core release that Cargo.toml asks for; change both together.
-          ref: v0.2.0
+          ref: v0.3.0
           path: _edgetop-core
       - name: Place edgetop-core sibling
         shell: bash
