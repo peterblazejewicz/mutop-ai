@@ -469,7 +469,7 @@ fn collect_windows_processes(
                     .iter()
                     .map(|(&pid, s)| (pid, s.total_100ns))
                     .collect();
-                top_pids.sort_by(|a, b| b.1.cmp(&a.1));
+                top_pids.sort_by_key(|&(_, total)| std::cmp::Reverse(total));
                 for (pid, _) in top_pids.into_iter().take(25) {
                     target_thread_pids.insert(pid);
                 }

@@ -99,7 +99,9 @@ fn collect_windows_timing() -> SystemTimingSnapshot {
 
 #[cfg(windows)]
 fn probe_cpuid_timing() -> (bool, u64, u64) {
+    // `__cpuid` is safe from Rust 1.94; the block keeps rust-version 1.80 building.
     #[cfg(target_arch = "x86_64")]
+    #[allow(unused_unsafe)]
     unsafe {
         use std::arch::x86_64::__cpuid;
         // Check Invariant TSC: Leaf 0x80000007, EDX bit 8
