@@ -15,7 +15,7 @@ serde_json = "1.0"
 anyhow = "1.0"
 ratatui = "0.28"
 crossterm = "0.28"
-edgetop-core = { version = "0.2.0", path = "../edgetop-core" }
+edgetop-core = { version = "0.3.0", path = "../edgetop-core" }
 
 [target.'cfg(windows)'.dependencies]
 libloading = "0.8"
